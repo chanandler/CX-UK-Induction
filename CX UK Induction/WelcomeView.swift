@@ -1250,7 +1250,7 @@ struct WelcomeView: View {
                 Label(String(localized: "welcome.menu.fire_roll_call"), systemImage: "alarm")
             }
         } label: {
-            utilityIcon(systemName: "gearshape.fill", foreground: .blue)
+            utilityIcon(systemName: "gearshape.fill")
         }
     }
 
@@ -1258,7 +1258,7 @@ struct WelcomeView: View {
         Button {
             activeSheet = .staffPager
         } label: {
-            utilityIcon(systemName: "car.fill", foreground: .blue)
+            utilityIcon(systemName: "car.fill")
         }
         .accessibilityLabel(String(localized: "welcome.a11y.staff_pager.label"))
         .accessibilityHint(String(localized: "welcome.a11y.staff_pager.hint"))
@@ -1268,7 +1268,7 @@ struct WelcomeView: View {
         Button {
             requestProtectedAccess(for: .fireRollCall)
         } label: {
-            utilityIcon(systemName: "flame.fill", foreground: .red)
+            utilityIcon(systemName: "flame.fill")
         }
         .accessibilityLabel(String(localized: "welcome.a11y.fire_roll_call.label"))
         .accessibilityHint(String(localized: "welcome.a11y.fire_roll_call.hint"))
@@ -1278,7 +1278,7 @@ struct WelcomeView: View {
         Button {
             activeSheet = .returnPagers
         } label: {
-            utilityIcon(systemName: "dot.radiowaves.left.and.right", foreground: .green)
+            utilityIcon(systemName: "dot.radiowaves.left.and.right")
         }
         .accessibilityLabel(String(localized: "welcome.a11y.return_pagers.label"))
         .accessibilityHint(String(localized: "welcome.a11y.return_pagers.hint"))
@@ -1288,20 +1288,20 @@ struct WelcomeView: View {
         Button {
             requestProtectedAccess(for: .kioskModeToggle, requireFreshPin: true)
         } label: {
-            utilityIcon(systemName: kioskModeEnabled ? "key.fill" : "key", foreground: .yellow)
+            utilityIcon(systemName: kioskModeEnabled ? "key.fill" : "key")
         }
         .accessibilityLabel(kioskModeEnabled ? String(localized: "welcome.a11y.kiosk.disable") : String(localized: "welcome.a11y.kiosk.enable"))
         .accessibilityHint(String(localized: "welcome.a11y.kiosk.hint"))
     }
 
-    private func utilityIcon(systemName: String, foreground: Color) -> some View {
+    private func utilityIcon(systemName: String) -> some View {
         Image(systemName: systemName)
             .imageScale(.medium)
-            .foregroundStyle(foreground)
+            .foregroundStyle(.primary)
             .frame(width: 52, height: 52)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.cemexBlue.opacity(0.10))
+                    .fill(Color(.secondarySystemBackground))
             )
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .shadow(color: .black.opacity(0.10), radius: 4, x: 0, y: 2)

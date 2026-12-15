@@ -199,6 +199,11 @@ struct LeavingSearchSheet: View {
                     }
                     Spacer()
                     Button {
+                        #if canImport(UIKit)
+                        let generator = UINotificationFeedbackGenerator()
+                        generator.prepare()
+                        generator.notificationOccurred(.success)
+                        #endif
                         onCheckedOut(v)
                     } label: {
                         Text(String(localized: "leaving.action.checkout"))

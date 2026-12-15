@@ -39,6 +39,32 @@ private enum HeatmapMetric: String, CaseIterable, Identifiable {
     }
 }
 
+private struct AnalyticsMetricsInput: Equatable {
+    let id: UUID
+    let firstName: String
+    let lastName: String
+    let company: String
+    let visiting: String
+    let carRegistration: String
+    let checkIn: Date
+    let checkOut: Date?
+    let blockedCar: Bool
+    let wasAutoCheckedOut: Bool
+    let wasPreRegistered: Bool
+}
+
+private struct HeatmapCell: Identifiable {
+    let weekday: Int
+    let hour: Int
+    let labelX: String
+    let labelY: String
+    let count: Int
+
+    var id: String {
+        "\(weekday)-\(hour)"
+    }
+}
+
 struct AnalyticsDashboardView: View {
     let visitors: [Visitor]
     @Environment(\.dismiss) private var dismiss
@@ -47,15 +73,39 @@ struct AnalyticsDashboardView: View {
     @State private var shareItem: AnalyticsExportShareItem?
     @State private var showExportError = false
     @State private var selectedHeatmapMetric: HeatmapMetric = .visits
+    @State private var metrics: AnalyticsMetrics
 
-    private var metrics: AnalyticsMetrics {
-        AnalyticsMetrics(
-            visitors: visitors,
-            now: Date(),
-            calendar: .current,
-            range: selectedRange,
-            anchorDate: anchorDate
+    init(visitors: [Visitor]) {
+        self.visitors = visitors
+        let initialDate = Date()
+        _anchorDate = State(initialValue: initialDate)
+        _metrics = State(
+            initialValue: AnalyticsMetrics(
+                visitors: visitors,
+                now: initialDate,
+                calendar: .current,
+                range: .week,
+                anchorDate: initialDate
+            )
         )
+    }
+
+    private var metricsInput: [AnalyticsMetricsInput] {
+        visitors.map { visitor in
+            AnalyticsMetricsInput(
+                id: visitor.id,
+                firstName: visitor.firstName,
+                lastName: visitor.lastName,
+                company: visitor.company,
+                visiting: visitor.visiting,
+                carRegistration: visitor.carRegistration,
+                checkIn: visitor.checkIn,
+                checkOut: visitor.checkOut,
+                blockedCar: visitor.blockedCar,
+                wasAutoCheckedOut: visitor.wasAutoCheckedOut,
+                wasPreRegistered: visitor.wasPreRegistered
+            )
+        }
     }
 
     var body: some View {
@@ -105,12 +155,11 @@ struct AnalyticsDashboardView: View {
 
                         // Heatmap
                         let matrix = heatmapMatrix(for: selectedHeatmapMetric)
-                        let keyedMatrix = matrix.map { (weekday: $0.weekday, hour: $0.hour, labelX: $0.labelX, labelY: $0.labelY, count: $0.count, selfKey: "\($0.weekday)-\(String(format: "%02d", $0.hour))") }
-                        let totalCount = keyedMatrix.reduce(0) { $0 + $1.count }
+                        let totalCount = matrix.reduce(0) { $0 + $1.count }
                         if totalCount == 0 {
                             emptyState("No data for selected metric in this period")
                         } else {
-                            Chart(keyedMatrix, id: \.selfKey) { item in
+                            Chart(matrix) { item in
                                 RectangleMark(
                                     x: .value("Hour", item.labelX),
                                     y: .value("Day", item.labelY)
@@ -244,7 +293,29 @@ struct AnalyticsDashboardView: View {
             } message: {
                 Text(String(localized: "analytics.alert.export_failed.message"))
             }
+            .onAppear {
+                recalculateMetrics()
+            }
+            .onChange(of: selectedRange) { _, _ in
+                recalculateMetrics()
+            }
+            .onChange(of: anchorDate) { _, _ in
+                recalculateMetrics()
+            }
+            .onChange(of: metricsInput) { _, _ in
+                recalculateMetrics()
+            }
         }
+    }
+
+    private func recalculateMetrics() {
+        metrics = AnalyticsMetrics(
+            visitors: visitors,
+            now: Date(),
+            calendar: .current,
+            range: selectedRange,
+            anchorDate: anchorDate
+        )
     }
 
     private func currentPeriodInterval() -> DateInterval {
@@ -264,7 +335,7 @@ struct AnalyticsDashboardView: View {
         }
     }
 
-    private func heatmapMatrix(for metric: HeatmapMetric) -> [(weekday: Int, hour: Int, labelX: String, labelY: String, count: Int)] {
+    private func heatmapMatrix(for metric: HeatmapMetric) -> [HeatmapCell] {
         let calendar = Calendar.current
         let now = Date()
         let periodInterval = currentPeriodInterval()
@@ -312,14 +383,14 @@ struct AnalyticsDashboardView: View {
             }
         }
 
-        var result: [(weekday: Int, hour: Int, labelX: String, labelY: String, count: Int)] = []
+        var result: [HeatmapCell] = []
         for w in 0..<7 { // Monday-first order: 0 = Monday, ..., 6 = Sunday
             let labelY = labelForMondayIndex(w)
             for hour in 0..<24 {
                 let c = counts[w][hour]
                 let labelX = String(format: "%02d", hour)
                 // Use weekday = w+1 for id consistency (Monday=1..Sunday=7)
-                result.append((weekday: w + 1, hour: hour, labelX: labelX, labelY: labelY, count: c))
+                result.append(HeatmapCell(weekday: w + 1, hour: hour, labelX: labelX, labelY: labelY, count: c))
             }
         }
         return result

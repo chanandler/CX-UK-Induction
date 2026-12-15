@@ -151,6 +151,19 @@ enum PinKeychain {
 
 // MARK: - PIN gate sheet for protected actions
 
+private extension View {
+    func pinEntryFieldStyle() -> some View {
+        self
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color.green.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(Color.green.opacity(0.65), lineWidth: 1.5)
+            )
+    }
+}
+
 struct PinGateSheet: View {
     let actionName: String
     let promptText: String?
@@ -174,9 +187,11 @@ struct PinGateSheet: View {
                 if mode == .verify {
                     Section("PIN Required") {
                         Text(promptText ?? "Enter your PIN to access \(actionName).")
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
                         SecureField("PIN", text: digitsOnlyBinding($enteredPin))
                             .keyboardType(.numberPad)
+                            .pinEntryFieldStyle()
                     }
                 } else {
                     Section("Create PIN") {
@@ -184,8 +199,10 @@ struct PinGateSheet: View {
                             .foregroundStyle(.secondary)
                         SecureField("New PIN", text: digitsOnlyBinding($newPin))
                             .keyboardType(.numberPad)
+                            .pinEntryFieldStyle()
                         SecureField("Confirm PIN", text: digitsOnlyBinding($confirmPin))
                             .keyboardType(.numberPad)
+                            .pinEntryFieldStyle()
                     }
                 }
 
