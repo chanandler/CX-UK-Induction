@@ -1608,6 +1608,8 @@ private struct BrandHeader: View {
 // MARK: - FormField (replaces inputTextField free function)
 
 private struct FormField: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     let label: String
     let placeholder: String
     @Binding var text: String
@@ -1622,13 +1624,14 @@ private struct FormField: View {
             Text(label)
                 .font(.callout)
                 .fontWeight(.bold)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.secondary)
                 .textCase(.uppercase)
 
             TextField(placeholder, text: $text)
                 .textInputAutocapitalization(textCapitalization)
                 .keyboardType(keyboardType)
                 .autocorrectionDisabled(autocorrectionDisabled)
+                .foregroundStyle(colorScheme == .dark ? Color.white : Color.primary)
                 .font(.body)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 13)
