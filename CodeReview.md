@@ -18,7 +18,6 @@
 | BUG-080 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Heatmap chart uses non-unique identity (`id: \.hour`) for 7 rows per hour, which can produce unstable diffing/rendering in SwiftUI Chart updates. | `Chart(matrix, id: \\.hour)` in `AnalyticsDashboardView.swift:112` while matrix contains repeated `hour` values across weekdays |
 | OPT-001 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Analytics metrics are recomputed from scratch on every render, with multiple full-array passes and formatter creation in hot UI paths; this can stutter as history grows. | `metrics` computed property (`AnalyticsDashboardView.swift:51-59`) and heavy metric init loops (`AnalyticsDashboardView.swift:553-698`) |
 | OPT-002 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Metrics are recomputed on every state change (range/date/metric) in the view body; heavy work should be memoized or moved off the hot path. | `private var metrics: AnalyticsMetrics { AnalyticsMetrics(…) }` rebuilds derived data on each render; consider caching with `@State` and recomputing only when inputs change |
-| L10N-003 | 🟢 LOW | AdminAndUtilitiesViews.swift | Several user-visible strings remain hard-coded and not localized. | Examples: "About", "Version information and acknowledgements.", "I'm Leaving", "Check out", section titles like "Currently Signed In", "Visitors", etc. |
 | ACC-004 | 🟡 MEDIUM | WelcomeView.swift | Utility icons use low-contrast backgrounds in some appearances; ensure sufficient contrast for AA in dark mode. | `.background(RoundedRectangle(...).fill(Color.cemexBlue.opacity(0.10)))` with light foregrounds can be low-contrast against grouped backgrounds |
 | UX-005 | 🟢 LOW | AdminAndUtilitiesViews.swift | Fire Alarm Roll Call and Sign In Book destructive actions lack haptic feedback; add success/error haptics for clearer feedback. | Buttons labeled "Check out" / "Mark Out" trigger state changes without tactile confirmation |
 
@@ -29,6 +28,7 @@
 | Date | Status | Description |
 |---|---|---|
 | 2026-12-15 | ✅ AnalyticsDashboardView.swift | BUG-081 fixed — heatmap now uses a composite stable identity (weekday+hour) instead of `id: \\.hour`, eliminating SwiftUI diffing collisions during updates |
+| 2026-12-15 | ✅ AdminAndUtilitiesViews.swift + Localizable.strings | L10N-003 fixed — localized remaining admin, roll-call, pre-registration, returning-visitor, pager, and induction UI strings |
 | 2026-06-18 | ✅ WelcomeView.swift + Localizable.strings | BUG-079 fixed — replaced remaining hard-coded visitor/admin strings with String(localized:) keys and added missing entries to Localizable.strings to eliminate mixed-language UI |
 | 2026-06-18 | ✅ AdminAndUtilitiesViews.swift | QOL-001 fixed — backup list now shows formatted date/time and file size, with quick share/open actions to streamline restores and audits |
 | 2026-06-18 | ✅ WelcomeView.swift | QOL-002 fixed — after successful registration and when returning from sheets, the first-name field is auto-focused to speed up the next sign-in |
@@ -161,7 +161,7 @@
 
 - 🟠 HIGH — AnalyticsDashboardView.swift: Heatmap identity should be composite (weekday+hour). Current `Chart(matrix, id: \.hour)` creates duplicate ids and can cause rendering glitches when data updates. — fixed
 - 🟡 MEDIUM — AnalyticsDashboardView.swift: Avoid recomputing `AnalyticsMetrics` on each render; compute once per (visitors, range, anchorDate) change and store in state.
-- 🟢 LOW — AdminAndUtilitiesViews.swift: Localize remaining strings in About/SignInBook/FireAlarmRollCall/PreRegisteredList/ReturningVisitorSearch for consistency with the rest of the app.
+- 🟢 LOW — AdminAndUtilitiesViews.swift: Localize remaining strings in About/SignInBook/FireAlarmRollCall/PreRegisteredList/ReturningVisitorSearch for consistency with the rest of the app. — fixed
 - 🟡 MEDIUM — WelcomeView.swift: Improve icon-button contrast for dark mode; consider theme tokens and `.background(.ultraThinMaterial)` or higher-opacity fills.
 - 🟢 LOW — General: Add lightweight Swift Testing for analytics CSV/report exporters to ensure files are created and cleaned up, and for heatmap matrix to validate Monday-first mapping.
 

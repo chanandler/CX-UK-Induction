@@ -304,7 +304,7 @@ struct FireAlarmRollCallView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(visitor.fullName)
                                     .font(.headline)
-                                Text("\(visitor.company) · Visiting \(visitor.visiting)")
+                                Text(String(format: String(localized: "admin.visitor.company_visiting_template"), visitor.company, visitor.visiting))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                 HStack {
@@ -361,7 +361,7 @@ struct FireAlarmRollCallView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(v.fullName)
                                     .font(.headline)
-                                Text("\(v.company) · Visiting \(v.visiting)")
+                                Text(String(format: String(localized: "admin.visitor.company_visiting_template"), v.company, v.visiting))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                 HStack(spacing: 8) {
@@ -379,7 +379,7 @@ struct FireAlarmRollCallView: View {
                     }
                 }
             }
-            .navigationTitle("Fire Alarm Roll Call")
+            .navigationTitle(String(localized: "rollcall.title"))
         }
     }
 }
@@ -401,11 +401,11 @@ struct StaffCarPagerSheet: View {
         NavigationStack {
             Form {
                 Section(String(localized: "pagers.section.staff_member")) {
-                    TextField("First name", text: $firstName)
+                    TextField(String(localized: "common.first_name"), text: $firstName)
                         .textInputAutocapitalization(.words)
-                    TextField("Last name", text: $lastName)
+                    TextField(String(localized: "common.last_name"), text: $lastName)
                         .textInputAutocapitalization(.words)
-                    TextField("Car registration", text: carRegistrationBinding)
+                    TextField(String(localized: "common.car_registration"), text: carRegistrationBinding)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                     Text(String(localized: "pagers.hint.issue_button"))
@@ -441,7 +441,7 @@ struct StaffCarPagerSheet: View {
                                     Circle()
                                         .fill(isTaken ? Color.red : Color.green)
                                         .frame(width: 10, height: 10)
-                                    Text("Pager \(pager)")
+                                    Text(String(format: String(localized: "pagers.number_template"), pager))
                                     if isSelected {
                                         Spacer()
                                         Image(systemName: "checkmark")
@@ -516,7 +516,7 @@ struct ReturnPagersSheet: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(issue.fullName)
-                                Text("\(issue.carRegistration) · Pager \(issue.pagerNumber)")
+                                Text(String(format: String(localized: "pagers.car_pager_template"), issue.carRegistration, issue.pagerNumber))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -553,11 +553,11 @@ struct PreRegisteredListView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(visitor.fullName)
                                 .font(.headline)
-                            Text("\(visitor.company) · Visiting \(visitor.visiting)")
+                            Text(String(format: String(localized: "admin.visitor.company_visiting_template"), visitor.company, visitor.visiting))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                             if let visitDate = visitor.visitDate {
-                                Text("Visit on: \(Self.dateOnlyFormatter.string(from: visitDate))")
+                                Text(String(format: String(localized: "prereg.visit_date.template"), Self.dateOnlyFormatter.string(from: visitDate)))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             } else {
@@ -671,23 +671,23 @@ struct PreRegistrationAdminView: View {
     @State private var badgeNumber = ""
     @State private var visitDate = Date()
     @State private var hasAttemptedSave = false
-    private let badgeConflictMessage = "That badge is already allocated for the selected visit date. Please choose a different badge number."
-    private let genericAddFailureMessage = "Could not add pre-registration. Please try again."
+    private let badgeConflictMessage = String(localized: "prereg.admin.badge_conflict")
+    private let genericAddFailureMessage = String(localized: "prereg.admin.add_failed")
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("New Visitor") {
-                    TextField("First name", text: $firstName)
+                Section(String(localized: "prereg.admin.new_visitor_section")) {
+                    TextField(String(localized: "common.first_name"), text: $firstName)
                         .textInputAutocapitalization(.words)
-                    TextField("Last name", text: $lastName)
+                    TextField(String(localized: "common.last_name"), text: $lastName)
                         .textInputAutocapitalization(.words)
-                    TextField("Company", text: $company)
+                    TextField(String(localized: "common.company"), text: $company)
                         .textInputAutocapitalization(.words)
-                    TextField("Visiting", text: $visiting)
+                    TextField(String(localized: "common.visiting"), text: $visiting)
                         .textInputAutocapitalization(.words)
                     VStack(alignment: .leading, spacing: 4) {
-                        TextField("Badge number", text: badgeBinding)
+                        TextField(String(localized: "common.badge_number"), text: badgeBinding)
                             .keyboardType(.numberPad)
                             .padding(.horizontal, 0)
                             .background(Color.clear)
@@ -700,17 +700,17 @@ struct PreRegistrationAdminView: View {
                                 if badgeConflict { badgeConflict = false }
                             }
                         if badgeConflict {
-                            Text("That badge is already allocated for the selected visit date. Please choose a different badge number.")
+                            Text(String(localized: "prereg.admin.badge_conflict"))
                                 .font(.caption2)
                                 .foregroundStyle(.red)
                         }
                     }
-                    DatePicker("Date of Visit", selection: $visitDate, displayedComponents: .date)
+                    DatePicker(String(localized: "prereg.admin.date_of_visit"), selection: $visitDate, displayedComponents: .date)
                     if hasAttemptedSave && !isValid {
-                        Text("First name, last name, company and visiting are required.")
+                        Text(String(localized: "prereg.admin.required_fields"))
                             .foregroundStyle(.red)
                     }
-                    Button("Add Pre-Registration") {
+                    Button(String(localized: "prereg.admin.add_button")) {
                         hasAttemptedSave = true
                         guard isValid else { return }
 
@@ -745,20 +745,20 @@ struct PreRegistrationAdminView: View {
                     }
                 }
 
-                Section("Pre-Registered Visitors") {
+                Section(String(localized: "prereg.admin.current_section")) {
                     if preRegisteredVisitors.isEmpty {
-                        Text("No pre-registered visitors")
+                        Text(String(localized: "prereg.admin.none_found"))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(preRegisteredVisitors, id: \.id) { visitor in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(visitor.fullName)
                                     .font(.headline)
-                                Text("\(visitor.company) · Visiting \(visitor.visiting)")
+                                Text(String(format: String(localized: "admin.visitor.company_visiting_template"), visitor.company, visitor.visiting))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                 if !visitor.badgeNumber.isEmpty {
-                                    Text("Badge \(visitor.badgeNumber)")
+                                    Text(String(format: String(localized: "prereg.badge_template"), visitor.badgeNumber))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -773,9 +773,9 @@ struct PreRegistrationAdminView: View {
                     }
                 }
             }
-            .navigationTitle("Pre-Registration Admin")
+            .navigationTitle(String(localized: "prereg.admin.title"))
             .alert("Error", isPresented: $showLocalError) {
-                Button("OK", role: .cancel) { showLocalError = false }
+                Button(String(localized: "common.ok"), role: .cancel) { showLocalError = false }
             } message: {
                 Text(localErrorMessage.isEmpty ? genericAddFailureMessage : localErrorMessage)
             }
@@ -826,9 +826,9 @@ struct ReturningVisitorSearchView: View {
         NavigationStack {
             Form {
                 Section(String(localized: "returning.section.search")) {
-                    TextField("First name", text: $firstNameQuery)
+                    TextField(String(localized: "common.first_name"), text: $firstNameQuery)
                         .textInputAutocapitalization(.words)
-                    TextField("Last name", text: $lastNameQuery)
+                    TextField(String(localized: "common.last_name"), text: $lastNameQuery)
                         .textInputAutocapitalization(.words)
                 }
 
@@ -845,7 +845,7 @@ struct ReturningVisitorSearchView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(visitor.fullName)
                                     .font(.headline)
-                                Text("\(visitor.company) · Visiting \(visitor.visiting)")
+                                Text(String(format: String(localized: "admin.visitor.company_visiting_template"), visitor.company, visitor.visiting))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                 Text(String(format: String(localized: "returning.last_visit_template"), DateFormatter.mediumDateTime.string(from: visitor.checkIn)))
@@ -1026,7 +1026,7 @@ struct InductionFlowView: View {
         NavigationStack {
             VStack(spacing: 12) {
                 if imageNames.isEmpty {
-                    ContentUnavailableView("No Induction Content", systemImage: "photo.on.rectangle.angled")
+                    ContentUnavailableView(String(localized: "induction.no_content"), systemImage: "photo.on.rectangle.angled")
                 } else {
                     TabView(selection: $selectedIndex) {
                         ForEach(Array(imageNames.enumerated()), id: \.offset) { index, imageName in
@@ -1040,15 +1040,15 @@ struct InductionFlowView: View {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .automatic))
 
-                    Text("\(selectedIndex + 1) of \(imageNames.count)")
+                    Text(String(format: String(localized: "induction.progress_template"), selectedIndex + 1, imageNames.count))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
                 HStack {
-                    Button("Cancel", role: .cancel) { onComplete(false) }
+                    Button(String(localized: "common.cancel"), role: .cancel) { onComplete(false) }
                     Spacer()
-                    Button(selectedIndex == imageNames.count - 1 ? "Tap here to sign" : "Next") {
+                    Button(selectedIndex == imageNames.count - 1 ? String(localized: "induction.tap_to_sign") : String(localized: "common.next")) {
                         if selectedIndex == imageNames.count - 1 {
                             showingSignatureSheet = true
                         } else {
@@ -1060,10 +1060,10 @@ struct InductionFlowView: View {
                 }
                 .padding(.horizontal)
             }
-            .navigationTitle(visitorFirstName.isEmpty ? "Induction" : "\(visitorFirstName)'s Induction")
+            .navigationTitle(visitorFirstName.isEmpty ? String(localized: "induction.title") : String(format: String(localized: "induction.visitor_title_template"), visitorFirstName))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { onComplete(false) }
+                    Button(String(localized: "common.cancel")) { onComplete(false) }
                 }
             }
             .sheet(isPresented: $showingSignatureSheet) {
@@ -1100,7 +1100,7 @@ private struct InductionSignatureSheet: View {
     private var signatureName: String {
         let fullName = "\(visitorFirstName) \(visitorLastName)"
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return fullName.isEmpty ? "Visitor" : fullName
+        return fullName.isEmpty ? String(localized: "common.visitor") : fullName
     }
 
     private var signatureFont: Font {
@@ -1123,9 +1123,9 @@ private struct InductionSignatureSheet: View {
                     Image(systemName: "signature")
                         .font(.system(size: 44, weight: .semibold))
                         .foregroundStyle(.blue)
-                    Text("Confirm Understanding")
+                    Text(String(localized: "induction.confirm_understanding"))
                         .font(.title.bold())
-                    Text("By agreeing below, you confirm that you have read and understood the visitor induction.")
+                    Text(String(localized: "induction.confirm_understanding_message"))
                         .font(.body)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
@@ -1152,7 +1152,7 @@ private struct InductionSignatureSheet: View {
                         .scaleEffect(hasAppeared ? 1 : 0.92)
                         .opacity(hasAppeared ? 1 : 0)
 
-                    Text("Signature")
+                    Text(String(localized: "induction.signature"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -1160,20 +1160,20 @@ private struct InductionSignatureSheet: View {
                 Spacer(minLength: 0)
 
                 VStack(spacing: 12) {
-                    Button("I Agree", action: onAgree)
+                    Button(String(localized: "induction.i_agree"), action: onAgree)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .frame(maxWidth: .infinity)
 
-                    Button("Cancel", role: .cancel, action: onCancel)
+                    Button(String(localized: "common.cancel"), role: .cancel, action: onCancel)
                 }
             }
             .padding(24)
-            .navigationTitle("Signature")
+            .navigationTitle(String(localized: "induction.signature"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel", role: .cancel, action: onCancel)
+                    Button(String(localized: "common.cancel"), role: .cancel, action: onCancel)
                 }
             }
             .onAppear {
