@@ -216,11 +216,21 @@
 "common.company" = "Company";
 "common.visiting" = "Visiting";
 "common.badge_number" = "Badge number";
+"common.car_registration" = "Car registration";
 "common.next" = "Next";
 "common.visitor" = "Visitor";
 
 "admin.visitor.company_visiting_template" = "%@ · Visiting %@";
 "rollcall.title" = "Fire Alarm Roll Call";
+"rollcall.currently_signed_in" = "Currently signed in";
+"rollcall.section.visitors" = "Visitors";
+"rollcall.empty.active" = "No visitors are currently signed in.";
+"rollcall.badge_template" = "Badge %@";
+"rollcall.pager_template" = "Pager %@";
+"rollcall.action.mark_out" = "Mark Out";
+"rollcall.action.sign_in_instantly" = "Sign In Again";
+"rollcall.section.recently_signed_out" = "Recently Signed Out";
+"rollcall.empty.recent" = "No visitors have recently been signed out.";
 "pagers.title.issue" = "Issue Staff Pager";
 "pagers.title.return" = "Return Staff Pagers";
 "pagers.section.staff_member" = "Staff member";
