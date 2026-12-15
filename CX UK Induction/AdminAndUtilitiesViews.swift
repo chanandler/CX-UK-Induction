@@ -37,6 +37,7 @@ struct AboutView: View {
 
 // MARK: - Settings / Auto-Checkout
 struct AutoCheckoutSettingsView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Binding var enabled: Bool
     @Binding var hour: Int
     @Binding var minute: Int
@@ -139,7 +140,7 @@ struct AutoCheckoutSettingsView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "settings.backups.action.share"))
         }
-        .foregroundStyle(.tint)
+        .foregroundStyle(colorScheme == .dark ? Color.white : Color.cemexBlue)
     }
 
     private func backupMetadataSummary(for url: URL) -> String {

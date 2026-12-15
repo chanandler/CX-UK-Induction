@@ -15,6 +15,7 @@ struct WelcomeView: View {
     
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Environment(\.verticalSizeClass) private var vSizeClass
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var firstName = ""
     @State private var lastName = ""
@@ -1297,7 +1298,7 @@ struct WelcomeView: View {
     private func utilityIcon(systemName: String) -> some View {
         Image(systemName: systemName)
             .imageScale(.medium)
-            .foregroundStyle(.primary)
+            .foregroundStyle(colorScheme == .dark ? Color.white : Color.cemexBlue)
             .frame(width: 52, height: 52)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1898,6 +1899,17 @@ private struct PagerSelectionSheet: View {
         .environment(VisitorStore())
 }
 
+private struct WelcomeSecondaryActionModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.bordered)
+            .tint(colorScheme == .dark ? .white : .cemexBlue)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
 private extension View {
     func welcomePrimaryActionStyle(emphasizedShadow: Bool = false) -> some View {
         self
@@ -1920,9 +1932,6 @@ private extension View {
     }
 
     func welcomeSecondaryActionStyle() -> some View {
-        self
-            .buttonStyle(.bordered)
-            .tint(.cemexBlue)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        self.modifier(WelcomeSecondaryActionModifier())
     }
 }

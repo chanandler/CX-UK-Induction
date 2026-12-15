@@ -221,6 +221,15 @@
 
 "admin.visitor.company_visiting_template" = "%@ · Visiting %@";
 "rollcall.title" = "Fire Alarm Roll Call";
+"pagers.title.issue" = "Issue Staff Pager";
+"pagers.title.return" = "Return Staff Pagers";
+"pagers.section.staff_member" = "Staff member";
+"pagers.hint.issue_button" = "Select a pager to issue to this staff member.";
+"pagers.action.issue" = "Issue Pager";
+"pagers.section.pager" = "Pager";
+"pagers.error.required_fields" = "Select a staff member and pager.";
+"pagers.empty.issued" = "No staff pagers are currently issued.";
+"pagers.action.mark_returned" = "Mark Returned";
 "pagers.number_template" = "Pager %d";
 "pagers.car_pager_template" = "%@ · Pager %@";
 
