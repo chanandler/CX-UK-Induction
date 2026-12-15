@@ -221,6 +221,34 @@
 "common.company" = "Company";
 "common.visiting" = "Visiting";
 "common.badge_number" = "Badge number";
+"common.continue" = "Continue";
+
+"leaving.title" = "Find Visitor";
+"leaving.action.checkout" = "Check Out";
+
+"prereg.title" = "Pre-Registered Visitors";
+"prereg.empty.list" = "No pre-registered visitors found.";
+"prereg.visit_date.not_set" = "Date not set";
+"prereg.action.sign_in" = "Sign In";
+"prereg.action.sign_in_with_car" = "Sign In with Car";
+
+"returning.title" = "Returning Visitor Search";
+"returning.section.search" = "Search";
+"returning.prompt.enter_name" = "Enter a name or registration number";
+"returning.section.results" = "Results";
+"returning.empty.no_results" = "No matching visitors found.";
+"returning.last_visit_template" = "Last visit: %@";
+"returning.action.sign_in" = "Sign In";
+"returning.action.sign_in_with_car" = "Sign In with Car";
+
+"signin_book.title" = "Sign In Book";
+"signin_book.section.current" = "Current Visitors";
+"signin_book.empty.active" = "No active visitors";
+"signin_book.placeholder.visitor" = "Visitor";
+"signin_book.action.checkout" = "Check Out";
+"signin_book.alert.confirm_checkout.title" = "Confirm Check Out";
+"signin_book.alert.confirm_checkout.confirm" = "Check Out";
+"signin_book.alert.confirm_checkout.message_template" = "Mark %@ as leaving?";
 "common.car_registration" = "Car registration";
 "common.next" = "Next";
 "common.visitor" = "Visitor";
