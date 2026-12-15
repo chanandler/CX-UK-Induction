@@ -1,5 +1,5 @@
 # Code Review Tracker
-> Generated: 2026-03-23 | Last updated: 2026-11-16
+> Generated: 2026-03-23 | Last updated: 2026-12-15
 > 
 ---
 
@@ -17,6 +17,11 @@
 |---|---|---|---|---|
 | BUG-080 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Heatmap chart uses non-unique identity (`id: \.hour`) for 7 rows per hour, which can produce unstable diffing/rendering in SwiftUI Chart updates. | `Chart(matrix, id: \.hour)` in `AnalyticsDashboardView.swift:112` while matrix contains repeated `hour` values across weekdays |
 | OPT-001 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Analytics metrics are recomputed from scratch on every render, with multiple full-array passes and formatter creation in hot UI paths; this can stutter as history grows. | `metrics` computed property (`AnalyticsDashboardView.swift:51-59`) and heavy metric init loops (`AnalyticsDashboardView.swift:553-698`) |
+| BUG-081 | 🟠 HIGH | AnalyticsDashboardView.swift | Heatmap uses non-unique identity per cell (`id: \.hour`) causing unstable diffing; cells should be uniquely identified by weekday+hour. | Chart(matrix, id: \.hour) in AnalyticsDashboardView.swift where `matrix` contains 7 entries per hour (Mon..Sun) — duplicates per hour lead to SwiftUI diffing collisions |
+| OPT-002 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Metrics are recomputed on every state change (range/date/metric) in the view body; heavy work should be memoized or moved off the hot path. | `private var metrics: AnalyticsMetrics { AnalyticsMetrics(…) }` rebuilds derived data on each render; consider caching with `@State` and recomputing only when inputs change |
+| L10N-003 | 🟢 LOW | AdminAndUtilitiesViews.swift | Several user-visible strings remain hard-coded and not localized. | Examples: "About", "Version information and acknowledgements.", "I'm Leaving", "Check out", section titles like "Currently Signed In", "Visitors", etc. |
+| ACC-004 | 🟡 MEDIUM | WelcomeView.swift | Utility icons use low-contrast backgrounds in some appearances; ensure sufficient contrast for AA in dark mode. | `.background(RoundedRectangle(...).fill(Color.cemexBlue.opacity(0.10)))` with light foregrounds can be low-contrast against grouped backgrounds |
+| UX-005 | 🟢 LOW | AdminAndUtilitiesViews.swift | Fire Alarm Roll Call and Sign In Book destructive actions lack haptic feedback; add success/error haptics for clearer feedback. | Buttons labeled "Check out" / "Mark Out" trigger state changes without tactile confirmation |
 
 ---
 
@@ -152,6 +157,15 @@
 | 2026-03-24 | ✅ `WelcomeView` — `InductionFlowView` | Removed intermediate "Signed by / Confirm and Continue" step; `isSigned` state deleted; flow is now: slides → sign sheet → confirmation alert |
 
 ---
+
+## New Findings (2026-12-15)
+
+- 🟠 HIGH — AnalyticsDashboardView.swift: Heatmap identity should be composite (weekday+hour). Current `Chart(matrix, id: \.hour)` creates duplicate ids and can cause rendering glitches when data updates.
+- 🟡 MEDIUM — AnalyticsDashboardView.swift: Avoid recomputing `AnalyticsMetrics` on each render; compute once per (visitors, range, anchorDate) change and store in state.
+- 🟢 LOW — AdminAndUtilitiesViews.swift: Localize remaining strings in About/SignInBook/FireAlarmRollCall/PreRegisteredList/ReturningVisitorSearch for consistency with the rest of the app.
+- 🟡 MEDIUM — WelcomeView.swift: Improve icon-button contrast for dark mode; consider theme tokens and `.background(.ultraThinMaterial)` or higher-opacity fills.
+- 🟢 LOW — General: Add lightweight Swift Testing for analytics CSV/report exporters to ensure files are created and cleaned up, and for heatmap matrix to validate Monday-first mapping.
+
 ## New Findings (2026-11-18)
 
 - 🟢 LOW — Models.swift: Visitor/PreRegisteredVisitor/StaffPagerIssue use `@Attribute(.unique) var id: UUID` with custom inits. Consider adding `@Attribute(.unique) var id: UUID = UUID()` default to the property or ensure all call sites always pass a stable UUID. Current inits do default correctly, but property-level default can reduce accidental nil/duplicate assignment during future refactors.
@@ -168,12 +182,4 @@
 - 🟠 HIGH — AnalyticsDashboardView.swift (from existing tracker): Follow-up on OPT-001/BUG-080: ensure Chart identity uses a composite stable key for each cell (e.g., `id: \.(weekday) + "-" + \.(hour)` or a dedicated struct) and move heavy metric recomputation off the hot path using memoization or derived state updated on data changes.
 - 🟢 LOW — CX_UK_InductionApp.swift: Startup fallback logs errors—good. Consider surfacing a small info button on the banner to let admins copy diagnostics for support.
 - 🟢 LOW — General: Add lightweight unit/Swift Testing coverage for CSV round-trip (export → import) and auto-checkout logic boundaries (midnight transitions, DST changes). Include sample CSV fixtures.
-
-
-### Quick Wins
-
-- Replace remaining hard-coded strings with `String(localized:)` keys (issue messages in `VisitorStore`).
-- Create `AppTheme` for colors/spacing and adopt in `VisitorTabs` to improve contrast and dark-mode handling.
-- Update analytics heatmap identity to a composite stable key and cache metrics outside the view body.
-- Add Swift Testing fixtures for CSV parsing edge cases and auto-checkout date boundaries.
 
