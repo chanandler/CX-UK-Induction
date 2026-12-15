@@ -95,6 +95,8 @@
 "about.title" = "About";
 "about.app_name" = "CX UK Induction";
 "about.version_info" = "Version 1.0";
+"about.privacy.title" = "Your data stays on this device";
+"about.privacy.message" = "All data is held locally. Nothing is transmitted outside of this device, and all processing is done on the device.";
 "welcome.roll_call.title" = "Fire Roll Call";
 "welcome.settings.title" = "Settings";
 "welcome.settings.analytics_dashboard" = "Analytics Dashboard";

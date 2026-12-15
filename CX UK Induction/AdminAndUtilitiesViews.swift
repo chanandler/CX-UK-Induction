@@ -34,15 +34,59 @@ struct AboutView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Image(systemName: "info.circle.fill").font(.largeTitle)
-                Text(String(localized: "about.app_name"))
-                    .font(.title2).bold()
-                Text(versionText)
-                    .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(spacing: 20) {
+                    VStack(spacing: 12) {
+                        Image(systemName: "building.2.crop.circle.fill")
+                            .font(.system(size: 58))
+                            .foregroundStyle(.white)
+                            .padding(18)
+                            .background(Color.cemexBlue, in: Circle())
+
+                        Text(String(localized: "about.app_name"))
+                            .font(.title.bold())
+                            .multilineTextAlignment(.center)
+
+                        Text(versionText)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 12)
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label(String(localized: "about.privacy.title"), systemImage: "lock.shield.fill")
+                            .font(.headline)
+                            .foregroundStyle(Color.cemexBlue)
+
+                        Text(String(localized: "about.privacy.message"))
+                            .font(.body)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(18)
+                    .background(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(Color(.secondarySystemBackground))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Color.cemexBlue.opacity(0.35), lineWidth: 1)
+                    )
+
+                    Text(String(localized: "welcome.about.description"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 8)
+                }
+                .padding(20)
             }
-            .padding()
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
             .navigationTitle(String(localized: "about.title"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
