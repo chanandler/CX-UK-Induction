@@ -92,6 +92,9 @@
 "welcome.about.built_on" = "Built on";
 "welcome.about.title" = "About";
 "welcome.about.description" = "Developed by Clint Yarwood (Cemex UK IT) for visitor registration at CEMEX UK HQ.";
+"about.title" = "About";
+"about.app_name" = "CX UK Induction";
+"about.version_info" = "Version 1.0";
 "welcome.roll_call.title" = "Fire Roll Call";
 "welcome.settings.title" = "Settings";
 "welcome.settings.analytics_dashboard" = "Analytics Dashboard";

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Foundation
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -20,13 +21,24 @@ struct ActivityView: UIViewControllerRepresentable {
 
 // MARK: - About
 struct AboutView: View {
+    private var versionText: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+
+        if build.isEmpty {
+            return "Version \(version)"
+        }
+
+        return "Version \(version) (Build \(build))"
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
                 Image(systemName: "info.circle.fill").font(.largeTitle)
                 Text(String(localized: "about.app_name"))
                     .font(.title2).bold()
-                Text(String(localized: "about.version_info"))
+                Text(versionText)
                     .foregroundStyle(.secondary)
             }
             .padding()
