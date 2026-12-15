@@ -1,5 +1,5 @@
 # Code Review Tracker
-> Generated: 2026-03-23 | Last updated: 2026-11-16
+> Generated: 2026-03-23 | Last updated: 2026-12-15
 > 
 ---
 
@@ -15,8 +15,11 @@
 
 | ID | Priority | File | Issue | Evidence |
 |---|---|---|---|---|
-| BUG-080 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Heatmap chart uses non-unique identity (`id: \.hour`) for 7 rows per hour, which can produce unstable diffing/rendering in SwiftUI Chart updates. | `Chart(matrix, id: \.hour)` in `AnalyticsDashboardView.swift:112` while matrix contains repeated `hour` values across weekdays |
+| BUG-080 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Heatmap chart uses non-unique identity (`id: \.hour`) for 7 rows per hour, which can produce unstable diffing/rendering in SwiftUI Chart updates. | `Chart(matrix, id: \\.hour)` in `AnalyticsDashboardView.swift:112` while matrix contains repeated `hour` values across weekdays |
 | OPT-001 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Analytics metrics are recomputed from scratch on every render, with multiple full-array passes and formatter creation in hot UI paths; this can stutter as history grows. | `metrics` computed property (`AnalyticsDashboardView.swift:51-59`) and heavy metric init loops (`AnalyticsDashboardView.swift:553-698`) |
+| OPT-002 | 🟡 MEDIUM | AnalyticsDashboardView.swift | Metrics are recomputed on every state change (range/date/metric) in the view body; heavy work should be memoized or moved off the hot path. | `private var metrics: AnalyticsMetrics { AnalyticsMetrics(…) }` rebuilds derived data on each render; consider caching with `@State` and recomputing only when inputs change |
+| ACC-004 | 🟡 MEDIUM | WelcomeView.swift | Utility icons use low-contrast backgrounds in some appearances; ensure sufficient contrast for AA in dark mode. | `.background(RoundedRectangle(...).fill(Color.cemexBlue.opacity(0.10)))` with light foregrounds can be low-contrast against grouped backgrounds |
+| UX-005 | 🟢 LOW | AdminAndUtilitiesViews.swift | Fire Alarm Roll Call and Sign In Book destructive actions lack haptic feedback; add success/error haptics for clearer feedback. | Buttons labeled "Check out" / "Mark Out" trigger state changes without tactile confirmation |
 
 ---
 
@@ -24,6 +27,8 @@
 
 | Date | Status | Description |
 |---|---|---|
+| 2026-12-15 | ✅ AnalyticsDashboardView.swift | BUG-081 fixed — heatmap now uses a composite stable identity (weekday+hour) instead of `id: \\.hour`, eliminating SwiftUI diffing collisions during updates |
+| 2026-12-15 | ✅ AdminAndUtilitiesViews.swift + Localizable.strings | L10N-003 fixed — localized remaining admin, roll-call, pre-registration, returning-visitor, pager, and induction UI strings |
 | 2026-06-18 | ✅ WelcomeView.swift + Localizable.strings | BUG-079 fixed — replaced remaining hard-coded visitor/admin strings with String(localized:) keys and added missing entries to Localizable.strings to eliminate mixed-language UI |
 | 2026-06-18 | ✅ AdminAndUtilitiesViews.swift | QOL-001 fixed — backup list now shows formatted date/time and file size, with quick share/open actions to streamline restores and audits |
 | 2026-06-18 | ✅ WelcomeView.swift | QOL-002 fixed — after successful registration and when returning from sheets, the first-name field is auto-focused to speed up the next sign-in |
@@ -32,10 +37,10 @@
 | 2026-06-10 | ✅ CX_UK_InductionApp.swift | BUG-078 fixed — replaced startup `fatalError` with resilient launch flow: primary persistent ModelContainer, automatic in-memory fallback with visible warning banner, and a non-crashing startup error screen if both stores fail |
 | 2026-06-09 | ✅ AnalyticsDashboardView.swift + Localizable.strings | BUG-068 fixed — removed hidden dependency on cross-file share helper by introducing Analytics-local export share item/sheet (`AnalyticsExportShareItem` / `AnalyticsExportShareSheet`) |
 | 2026-06-09 | ✅ AdminAndUtilitiesViews.swift + Localizable.strings | BUG-069 fixed — redesigned `ImportConfirmationView` with localized labels, structured count cards, improved action buttons, and combined accessibility summary |
-| 2026-06-09 | ✅ AnalyticsDashboardView.swift + Localizable.strings | BUG-063 fixed — localized remaining analytics summary card titles (`Car Visitors`, `Blocked Car`, `Same-day Checkout`, `Median Visit`, `Avg Visits / Day`, `Peak Hour`) |
+| 2026-06-09 | ✅ AnalyticsDashboardView.swift + Localizable.strings | BUG-063 fixed — localized analytics summary card titles (`Car Visitors`, `Blocked Car`, `Same-day Checkout`, `Median Visit`, `Avg Visits / Day`, `Peak Hour`) |
 | 2026-06-09 | ✅ WelcomeView.swift + Localizable.strings | BUG-064 fixed — localized kiosk-mode confirmation alert titles/messages/actions and kiosk-mode banner text |
 | 2026-06-09 | ✅ VisitorTabs.swift + Localizable.strings | BUG-066 fixed — added confirmation alert to `VisitorDetail` destructive checkout action before mutating visitor state |
-| 2026-06-09 | ✅ AdminAndUtilitiesViews.swift | BUG-059 fixed — switched visitor list identity from `id: \.self` to stable `id: \.id` in Leaving/Search, Sign In Book, and Fire Roll Call views |
+| 2026-06-09 | ✅ AdminAndUtilitiesViews.swift | BUG-059 fixed — switched visitor list identity from `id: \\.self` to stable `id: \\.id` in Leaving/Search, Sign In Book, and Fire Roll Call views |
 | 2026-06-09 | ✅ WelcomeView.swift | BUG-060 fixed — extracted repeated CEMEX button styling into reusable `View` helpers (`welcomePrimaryActionStyle`, `welcomeProminentActionStyle`, `welcomeSecondaryActionStyle`) and applied them across primary action buttons |
 | 2026-06-09 | ✅ AdminAndUtilitiesViews.swift | BUG-055 fixed — moved `UIKit` import under `#if canImport(UIKit)` to match the guarded `ActivityView` wrapper |
 | 2026-06-09 | ✅ VisitorTabs.swift + AnalyticsDashboardView.swift | BUG-057 fixed — share export cleanup now runs on interactive sheet dismiss via `onDisappear`, and share helper naming was clarified (`ExportShareItem` / `ExportShareSheet`) to reduce confusion with other `ShareItem` types |
@@ -152,6 +157,15 @@
 | 2026-03-24 | ✅ `WelcomeView` — `InductionFlowView` | Removed intermediate "Signed by / Confirm and Continue" step; `isSigned` state deleted; flow is now: slides → sign sheet → confirmation alert |
 
 ---
+## New Findings (2026-12-15)
+
+- 🟠 HIGH — AnalyticsDashboardView.swift: Heatmap identity should be composite (weekday+hour). Current `Chart(matrix, id: \.hour)` creates duplicate ids and can cause rendering glitches when data updates. — fixed
+- 🟡 MEDIUM — AnalyticsDashboardView.swift: Avoid recomputing `AnalyticsMetrics` on each render; compute once per (visitors, range, anchorDate) change and store in state.
+- 🟢 LOW — AdminAndUtilitiesViews.swift: Localize remaining strings in About/SignInBook/FireAlarmRollCall/PreRegisteredList/ReturningVisitorSearch for consistency with the rest of the app. — fixed
+- 🟡 MEDIUM — WelcomeView.swift: Improve icon-button contrast for dark mode; consider theme tokens and `.background(.ultraThinMaterial)` or higher-opacity fills.
+- 🟢 LOW — General: Add lightweight Swift Testing for analytics CSV/report exporters to ensure files are created and cleaned up, and for heatmap matrix to validate Monday-first mapping.
+
+
 ## New Findings (2026-11-18)
 
 - 🟢 LOW — Models.swift: Visitor/PreRegisteredVisitor/StaffPagerIssue use `@Attribute(.unique) var id: UUID` with custom inits. Consider adding `@Attribute(.unique) var id: UUID = UUID()` default to the property or ensure all call sites always pass a stable UUID. Current inits do default correctly, but property-level default can reduce accidental nil/duplicate assignment during future refactors.
@@ -165,7 +179,7 @@
 - 🟡 MEDIUM — Models.swift: `previewImport` fetches all `Visitor` and `PreRegisteredVisitor` to build duplicate sets and conflict checks. For very large datasets, consider fetching only needed columns or using `FetchDescriptor` with `propertiesToFetch` (when available) or adding lightweight indices. Current approach is acceptable for moderate data sizes.
 - 🟡 MEDIUM — Models.swift: `parseCSVRecords`/`parseCSVLine` implement a minimal CSV parser. It’s solid for quoted fields and CRLF, but does not handle multi-character delimiters or leading/trailing whitespace around delimiters consistently in all edge cases. Keep a suite of sample files in tests to prevent regressions.
 - 🟢 LOW — Models.swift: `StoreError.saveFailed`/`fetchFailed` user messages concatenate localized prefix + `localizedDescription`. Consider logging technical details but surfacing friendlier, action-oriented messages to end users.
-- 🟠 HIGH — AnalyticsDashboardView.swift (from existing tracker): Follow-up on OPT-001/BUG-080: ensure Chart identity uses a composite stable key for each cell (e.g., `id: \.(weekday) + "-" + \.(hour)` or a dedicated struct) and move heavy metric recomputation off the hot path using memoization or derived state updated on data changes.
+- 🟠 HIGH — AnalyticsDashboardView.swift (from existing tracker): Follow-up on OPT-001/BUG-080: ensure Chart identity uses a composite stable key for each cell (e.g., `id: \\.(weekday) + "-" + \\.(hour)` or a dedicated struct) and move heavy metric recomputation off the hot path using memoization or derived state updated on data changes.
 - 🟢 LOW — CX_UK_InductionApp.swift: Startup fallback logs errors—good. Consider surfacing a small info button on the banner to let admins copy diagnostics for support.
 - 🟢 LOW — General: Add lightweight unit/Swift Testing coverage for CSV round-trip (export → import) and auto-checkout logic boundaries (midnight transitions, DST changes). Include sample CSV fixtures.
 
@@ -176,4 +190,3 @@
 - Create `AppTheme` for colors/spacing and adopt in `VisitorTabs` to improve contrast and dark-mode handling.
 - Update analytics heatmap identity to a composite stable key and cache metrics outside the view body.
 - Add Swift Testing fixtures for CSV parsing edge cases and auto-checkout date boundaries.
-

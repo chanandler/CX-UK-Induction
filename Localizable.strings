@@ -210,3 +210,38 @@
 "import.confirmation.failed" = "Failed";
 "import.confirmation.confirm" = "Confirm";
 "import.confirmation.a11y_summary_template" = "Import summary: %d imported, %d skipped, %d failed.";
+
+"common.first_name" = "First name";
+"common.last_name" = "Last name";
+"common.company" = "Company";
+"common.visiting" = "Visiting";
+"common.badge_number" = "Badge number";
+"common.next" = "Next";
+"common.visitor" = "Visitor";
+
+"admin.visitor.company_visiting_template" = "%@ · Visiting %@";
+"rollcall.title" = "Fire Alarm Roll Call";
+"pagers.number_template" = "Pager %d";
+"pagers.car_pager_template" = "%@ · Pager %@";
+
+"prereg.visit_date.template" = "Visit on: %@";
+"prereg.badge_template" = "Badge %@";
+"prereg.admin.title" = "Pre-Registration Admin";
+"prereg.admin.new_visitor_section" = "New Visitor";
+"prereg.admin.current_section" = "Pre-Registered Visitors";
+"prereg.admin.none_found" = "No pre-registered visitors";
+"prereg.admin.date_of_visit" = "Date of Visit";
+"prereg.admin.badge_conflict" = "That badge is already allocated for the selected visit date. Please choose a different badge number.";
+"prereg.admin.required_fields" = "First name, last name, company and visiting are required.";
+"prereg.admin.add_button" = "Add Pre-Registration";
+"prereg.admin.add_failed" = "Could not add pre-registration. Please try again.";
+
+"induction.no_content" = "No Induction Content";
+"induction.progress_template" = "%d of %d";
+"induction.title" = "Induction";
+"induction.visitor_title_template" = "%@'s Induction";
+"induction.tap_to_sign" = "Tap here to sign";
+"induction.confirm_understanding" = "Confirm Understanding";
+"induction.confirm_understanding_message" = "By agreeing below, you confirm that you have read and understood the visitor induction.";
+"induction.signature" = "Signature";
+"induction.i_agree" = "I Agree";
