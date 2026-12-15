@@ -24,13 +24,13 @@ struct AboutView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 Image(systemName: "info.circle.fill").font(.largeTitle)
-                Text("CX UK Induction")
+                Text(String(localized: "about.app_name"))
                     .font(.title2).bold()
-                Text("Version information and acknowledgements.")
+                Text(String(localized: "about.version_info"))
                     .foregroundStyle(.secondary)
             }
             .padding()
-            .navigationTitle("About")
+            .navigationTitle(String(localized: "about.title"))
         }
     }
 }
@@ -198,10 +198,14 @@ struct LeavingSearchSheet: View {
                         Text(v.company).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Check out") { onCheckedOut(v) }
+                    Button {
+                        onCheckedOut(v)
+                    } label: {
+                        Text(String(localized: "leaving.action.checkout"))
+                    }
                 }
             }
-            .navigationTitle("I'm Leaving")
+            .navigationTitle(String(localized: "leaving.title"))
         }
     }
 }
@@ -216,9 +220,9 @@ struct SignInBookView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Currently Signed In") {
+                Section(String(localized: "signin_book.section.current")) {
                     if activeVisitors.isEmpty {
-                        Text("No active visitors")
+                        Text(String(localized: "signin_book.empty.active"))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(activeVisitors, id: \.id) { visitor in
@@ -230,24 +234,33 @@ struct SignInBookView: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Button("Check out") { pendingCheckout = visitor }
+                                Button {
+                                    pendingCheckout = visitor
+                                } label: {
+                                    Text(String(localized: "signin_book.action.checkout"))
+                                }
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("Sign In Book")
+            .navigationTitle(String(localized: "signin_book.title"))
         }
-        .alert("Confirm Check Out", isPresented: checkoutConfirmationBinding) {
-            Button("Cancel", role: .cancel) { pendingCheckout = nil }
-            Button("Check Out", role: .destructive) {
+        .alert(String(localized: "signin_book.alert.confirm_checkout.title"), isPresented: checkoutConfirmationBinding) {
+            Button(String(localized: "common.cancel"), role: .cancel) { pendingCheckout = nil }
+            Button(String(localized: "signin_book.alert.confirm_checkout.confirm"), role: .destructive) {
+                #if canImport(UIKit)
+                let generator = UINotificationFeedbackGenerator()
+                generator.prepare()
+                generator.notificationOccurred(.success)
+                #endif
                 if let pendingCheckout {
                     onCheckedOut(pendingCheckout)
                 }
                 pendingCheckout = nil
             }
         } message: {
-            Text("Mark \(pendingCheckout?.fullName ?? "this visitor") as leaving?")
+            Text(String(format: String(localized: "signin_book.alert.confirm_checkout.message_template"), pendingCheckout?.fullName ?? String(localized: "signin_book.placeholder.visitor")))
         }
     }
 
@@ -277,14 +290,14 @@ struct FireAlarmRollCallView: View {
                         Label("\(visitors.count)", systemImage: "person.2.fill")
                             .font(.title2.bold())
                         Spacer()
-                        Text("currently signed in")
+                        Text(String(localized: "rollcall.currently_signed_in"))
                             .foregroundStyle(.secondary)
                     }
                 }
 
-                Section("Visitors") {
+                Section(String(localized: "rollcall.section.visitors")) {
                     if visitors.isEmpty {
-                        Text("No active visitors")
+                        Text(String(localized: "rollcall.empty.active"))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(visitors, id: \.id) { visitor in
@@ -296,20 +309,25 @@ struct FireAlarmRollCallView: View {
                                     .foregroundStyle(.secondary)
                                 HStack {
                                     if !visitor.badgeNumber.isEmpty {
-                                        Label("Badge \(visitor.badgeNumber)", systemImage: "lanyardcard")
+                                        Label(String(format: String(localized: "rollcall.badge_template"), visitor.badgeNumber), systemImage: "lanyardcard")
                                     }
                                     if !visitor.carRegistration.isEmpty {
                                         Label(visitor.carRegistration, systemImage: "car.fill")
                                     }
                                     if let pager = visitor.pagerNumber, !pager.isEmpty {
-                                        Label("Pager \(pager)", systemImage: "dot.radiowaves.left.and.right")
+                                        Label(String(format: String(localized: "rollcall.pager_template"), pager), systemImage: "dot.radiowaves.left.and.right")
                                     }
                                 }
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
 
                                 HStack(spacing: 8) {
-                                    Button("Mark Out") {
+                                    Button(String(localized: "rollcall.action.mark_out")) {
+                                        #if canImport(UIKit)
+                                        let generator = UINotificationFeedbackGenerator()
+                                        generator.prepare()
+                                        generator.notificationOccurred(.success)
+                                        #endif
                                         // Keep a local snapshot so we can offer instant sign-in even after the active list updates
                                         if !recentlySignedOut.contains(visitor.id) {
                                             recentlySignedOutVisitors.append(visitor)
@@ -320,7 +338,7 @@ struct FireAlarmRollCallView: View {
                                     .buttonStyle(.borderedProminent)
 
                                     if recentlySignedOut.contains(visitor.id) {
-                                        Button("Sign Back In Instantly") {
+                                        Button(String(localized: "rollcall.action.sign_in_instantly")) {
                                             onQuickSignIn(visitor)
                                             recentlySignedOut.remove(visitor.id)
                                         }
@@ -334,9 +352,9 @@ struct FireAlarmRollCallView: View {
                     }
                 }
 
-                Section("Recently Signed Out") {
+                Section(String(localized: "rollcall.section.recently_signed_out")) {
                     if recentlySignedOutVisitors.isEmpty {
-                        Text("No recent sign-outs")
+                        Text(String(localized: "rollcall.empty.recent"))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(recentlySignedOutVisitors, id: \.id) { v in
@@ -347,7 +365,7 @@ struct FireAlarmRollCallView: View {
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                 HStack(spacing: 8) {
-                                    Button("Sign Back In Instantly") {
+                                    Button(String(localized: "rollcall.action.sign_in_instantly")) {
                                         onQuickSignIn(v)
                                         recentlySignedOut.remove(v.id)
                                         recentlySignedOutVisitors.removeAll { $0.id == v.id }
@@ -382,7 +400,7 @@ struct StaffCarPagerSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Staff Member") {
+                Section(String(localized: "pagers.section.staff_member")) {
                     TextField("First name", text: $firstName)
                         .textInputAutocapitalization(.words)
                     TextField("Last name", text: $lastName)
@@ -390,7 +408,7 @@ struct StaffCarPagerSheet: View {
                     TextField("Car registration", text: carRegistrationBinding)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                    Text("The Issue button will appear once first name, last name, car registration and a pager are selected.")
+                    Text(String(localized: "pagers.hint.issue_button"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -403,14 +421,14 @@ struct StaffCarPagerSheet: View {
                                 onIssue(firstName, lastName, carRegistration, selectedPager)
                             }
                         }) {
-                            Text("Issue Pager")
+                            Text(String(localized: "pagers.action.issue"))
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                     }
                 }
 
-                Section("Pager") {
+                Section(String(localized: "pagers.section.pager")) {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], spacing: 8) {
                         ForEach(availablePagerRange, id: \.self) { pager in
                             let tag = String(pager)
@@ -450,12 +468,12 @@ struct StaffCarPagerSheet: View {
 
                 if hasAttemptedSave && !isValid {
                     Section {
-                        Text("First name, last name, car registration and an available pager are required.")
+                        Text(String(localized: "pagers.error.required_fields"))
                             .foregroundStyle(.red)
                     }
                 }
             }
-            .navigationTitle("Issue Staff Pager")
+            .navigationTitle(String(localized: "pagers.title.issue"))
         }
     }
 
@@ -491,7 +509,7 @@ struct ReturnPagersSheet: View {
         NavigationStack {
             List {
                 if activeIssues.isEmpty {
-                    Text("No issued pagers")
+                    Text(String(localized: "pagers.empty.issued"))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(activeIssues, id: \.id) { issue in
@@ -503,14 +521,14 @@ struct ReturnPagersSheet: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button("Mark Returned") {
+                            Button(String(localized: "pagers.action.mark_returned")) {
                                 onReturn(issue)
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("Return Pagers")
+            .navigationTitle(String(localized: "pagers.title.return"))
         }
     }
 }
@@ -528,7 +546,7 @@ struct PreRegisteredListView: View {
         NavigationStack {
             List {
                 if filteredVisitors.isEmpty {
-                    Text("No pre-registered visitors")
+                    Text(String(localized: "prereg.empty.list"))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(filteredVisitors, id: \.id) { visitor in
@@ -543,14 +561,14 @@ struct PreRegisteredListView: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             } else {
-                                Text("Visit on: Date not set")
+                                Text(String(localized: "prereg.visit_date.not_set"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                             HStack {
-                                Button("Sign in") { onSelect(visitor) }
+                                Button(String(localized: "prereg.action.sign_in")) { onSelect(visitor) }
                                     .buttonStyle(.borderedProminent)
-                                Button("Sign in with car") {
+                                Button(String(localized: "prereg.action.sign_in_with_car")) {
                                     selectedForCar = visitor
                                     carRegistration = visitor.carRegistration
                                 }
@@ -561,24 +579,24 @@ struct PreRegisteredListView: View {
                     }
                 }
             }
-            .navigationTitle("Pre-Registered")
+            .navigationTitle(String(localized: "prereg.title"))
             .searchable(text: $searchText)
             .sheet(item: $selectedForCar) { visitor in
                 NavigationStack {
                     Form {
                         Section(visitor.fullName) {
-                            TextField("Car registration", text: carRegistrationBinding)
+                            TextField(String(localized: "common.car_registration"), text: carRegistrationBinding)
                                 .textInputAutocapitalization(.characters)
                                 .autocorrectionDisabled()
                         }
                     }
-                    .navigationTitle("Car Registration")
+                    .navigationTitle(String(localized: "common.car_registration"))
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            Button("Cancel") { selectedForCar = nil }
+                            Button(String(localized: "common.cancel")) { selectedForCar = nil }
                         }
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button("Continue") {
+                            Button(String(localized: "common.continue")) {
                                 onSelectWithCar(visitor, carRegistration)
                                 selectedForCar = nil
                             }
@@ -807,20 +825,20 @@ struct ReturningVisitorSearchView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Search") {
+                Section(String(localized: "returning.section.search")) {
                     TextField("First name", text: $firstNameQuery)
                         .textInputAutocapitalization(.words)
                     TextField("Last name", text: $lastNameQuery)
                         .textInputAutocapitalization(.words)
                 }
 
-                Section("Results") {
+                Section(String(localized: "returning.section.results")) {
                     if firstNameQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
                         lastNameQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Text("Enter a first name or last name to search")
+                        Text(String(localized: "returning.prompt.enter_name"))
                             .foregroundStyle(.secondary)
                     } else if filteredVisitors.isEmpty {
-                        Text("No returning visitors found")
+                        Text(String(localized: "returning.empty.no_results"))
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(filteredVisitors, id: \.id) { visitor in
@@ -830,13 +848,13 @@ struct ReturningVisitorSearchView: View {
                                 Text("\(visitor.company) · Visiting \(visitor.visiting)")
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
-                                Text("Last visit: \(DateFormatter.mediumDateTime.string(from: visitor.checkIn))")
+                                Text(String(format: String(localized: "returning.last_visit_template"), DateFormatter.mediumDateTime.string(from: visitor.checkIn)))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 HStack {
-                                    Button("Sign in") { onSelect(visitor) }
+                                    Button(String(localized: "returning.action.sign_in")) { onSelect(visitor) }
                                         .buttonStyle(.borderedProminent)
-                                    Button("Sign in with car") {
+                                    Button(String(localized: "returning.action.sign_in_with_car")) {
                                         selectedForCar = visitor
                                         carRegistration = visitor.carRegistration
                                     }
@@ -848,23 +866,23 @@ struct ReturningVisitorSearchView: View {
                     }
                 }
             }
-            .navigationTitle("Returning Visitor")
+            .navigationTitle(String(localized: "returning.title"))
             .sheet(item: $selectedForCar) { visitor in
                 NavigationStack {
                     Form {
                         Section(visitor.fullName) {
-                            TextField("Car registration", text: carRegistrationBinding)
+                            TextField(String(localized: "common.car_registration"), text: carRegistrationBinding)
                                 .textInputAutocapitalization(.characters)
                                 .autocorrectionDisabled()
                         }
                     }
-                    .navigationTitle("Car Registration")
+                    .navigationTitle(String(localized: "common.car_registration"))
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
-                            Button("Cancel") { selectedForCar = nil }
+                            Button(String(localized: "common.cancel")) { selectedForCar = nil }
                         }
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button("Continue") {
+                            Button(String(localized: "common.continue")) {
                                 onSelectWithCar(visitor, carRegistration)
                                 selectedForCar = nil
                             }
