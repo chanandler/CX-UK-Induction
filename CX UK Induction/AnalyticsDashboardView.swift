@@ -142,7 +142,7 @@ struct AnalyticsDashboardView: View {
                                         .font(.caption)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
-                                        .background(selectedHeatmapMetric == metric ? Color.cemexBlue.opacity(0.15) : Color(.systemGray6))
+                                        .background(selectedHeatmapMetric == metric ? Color.cemexBlue.opacity(0.15) : AppTheme.cardBackground)
                                         .overlay(
                                             RoundedRectangle(cornerRadius: 8).stroke(selectedHeatmapMetric == metric ? Color.cemexBlue : Color.clear, lineWidth: 1)
                                         )
@@ -166,7 +166,7 @@ struct AnalyticsDashboardView: View {
                                 )
                                 .foregroundStyle(by: .value("Count", item.count))
                             }
-                            .chartForegroundStyleScale(range: Gradient(colors: [Color(.systemGray5), Color.cemexBlue]))
+                            .chartForegroundStyleScale(range: Gradient(colors: [Color(.tertiarySystemFill), Color.cemexBlue]))
                             .frame(height: 220)
                         }
                     }

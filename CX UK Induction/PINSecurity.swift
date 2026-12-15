@@ -151,8 +151,8 @@ enum PinKeychain {
 
 // MARK: - PIN gate sheet for protected actions
 
-private extension View {
-    func pinEntryFieldStyle() -> some View {
+extension View {
+    func highlightedEntryFieldStyle() -> some View {
         self
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -191,7 +191,7 @@ struct PinGateSheet: View {
                             .foregroundStyle(.primary)
                         SecureField("PIN", text: digitsOnlyBinding($enteredPin))
                             .keyboardType(.numberPad)
-                            .pinEntryFieldStyle()
+                            .highlightedEntryFieldStyle()
                     }
                 } else {
                     Section("Create PIN") {
@@ -199,10 +199,10 @@ struct PinGateSheet: View {
                             .foregroundStyle(.secondary)
                         SecureField("New PIN", text: digitsOnlyBinding($newPin))
                             .keyboardType(.numberPad)
-                            .pinEntryFieldStyle()
+                            .highlightedEntryFieldStyle()
                         SecureField("Confirm PIN", text: digitsOnlyBinding($confirmPin))
                             .keyboardType(.numberPad)
-                            .pinEntryFieldStyle()
+                            .highlightedEntryFieldStyle()
                     }
                 }
 
@@ -301,14 +301,17 @@ struct PinChangeSheet: View {
                     Section("Current PIN") {
                         SecureField("Current PIN", text: digitsOnlyBinding($currentPin))
                             .keyboardType(.numberPad)
+                            .highlightedEntryFieldStyle()
                     }
                 }
 
                 Section(hasExistingPin ? "New PIN" : "Set PIN") {
                     SecureField("New PIN", text: digitsOnlyBinding($newPin))
                         .keyboardType(.numberPad)
+                        .highlightedEntryFieldStyle()
                     SecureField("Confirm PIN", text: digitsOnlyBinding($confirmPin))
                         .keyboardType(.numberPad)
+                        .highlightedEntryFieldStyle()
                 }
 
                 if let errorMessage {

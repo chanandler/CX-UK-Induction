@@ -8,6 +8,18 @@ extension Color {
     static let cemexBlue = Color(red: 2/255, green: 49/255, blue: 133/255)
 }
 
+/// Shared adaptive colours for branded screens.
+///
+/// CEMEX blue remains the brand colour for navigation and primary actions.
+/// Content surfaces and text use semantic system colours so they adapt to
+/// both light and dark appearance.
+enum AppTheme {
+    static let brandBlue = Color.cemexBlue
+    static let pageBackground = Color(.systemGroupedBackground)
+    static let cardBackground = Color(.secondarySystemBackground)
+    static let primaryText = Color.primary
+}
+
 // MARK: - Shared CSV / formatting utilities
 
 extension String {
@@ -84,7 +96,7 @@ struct VisitorTabs: View {
             ArchivedVisitorsView()
                 .tabItem { Label("Archived", systemImage: "archivebox.fill") }
         }
-        .background(Color.cemexBlue)
+        .background(AppTheme.pageBackground)
     }
 }
 
@@ -95,7 +107,7 @@ struct ActiveVisitorsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.cemexBlue.ignoresSafeArea()
+                AppTheme.pageBackground.ignoresSafeArea()
 
                 List {
                     ForEach(filteredActive) { visitor in
@@ -112,12 +124,14 @@ struct ActiveVisitorsView: View {
                 .background(Color.clear)
             }
             .navigationTitle("Signed In")
-            .searchable(text: $searchText)
+            .searchable(text: $searchText, prompt: "Search visitors")
             .navigationDestination(for: Visitor.self) { v in
                 VisitorDetail(visitor: v, isActive: true)
             }
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbarBackground(.hidden, for: .tabBar)
+            .toolbarBackground(AppTheme.brandBlue, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(AppTheme.brandBlue, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
         }
         .background(Color.clear)
     }
@@ -150,7 +164,7 @@ struct ArchivedVisitorsView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.cemexBlue.ignoresSafeArea()
+                AppTheme.pageBackground.ignoresSafeArea()
 
                 List {
                     ForEach(filteredArchived) { visitor in
@@ -170,7 +184,7 @@ struct ArchivedVisitorsView: View {
                 .background(Color.clear)
             }
             .navigationTitle("Archived")
-            .searchable(text: $searchText)
+            .searchable(text: $searchText, prompt: "Search visitors")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -192,8 +206,10 @@ struct ArchivedVisitorsView: View {
             .navigationDestination(for: Visitor.self) { v in
                 VisitorDetail(visitor: v, isActive: false)
             }
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbarBackground(.hidden, for: .tabBar)
+            .toolbarBackground(AppTheme.brandBlue, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbarBackground(AppTheme.brandBlue, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
         }
         .sheet(item: $shareItem) { item in
             // Capture the URL from the item parameter — by the time onDismiss fires
@@ -243,7 +259,7 @@ private struct VisitorRowCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.white.opacity(0.14)) // subtle card fill over blue
+                .fill(AppTheme.cardBackground)
         )
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .shadow(color: .black.opacity(0.10), radius: 4, x: 0, y: 2)
@@ -272,7 +288,7 @@ struct VisitorRow: View {
             }
             .font(.caption)
         }
-        .foregroundStyle(.white) // better contrast over the blue and translucent card
+        .foregroundStyle(AppTheme.primaryText)
     }
 
     private func format(date: Date) -> String {
@@ -312,8 +328,9 @@ struct VisitorDetail: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.clear)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .background(AppTheme.pageBackground)
+        .toolbarBackground(AppTheme.brandBlue, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationTitle(visitor.fullName)
         .alert(String(localized: "visitor.detail.confirm_checkout.title"), isPresented: $showCheckoutConfirmation) {
             Button(String(localized: "common.cancel"), role: .cancel) { }

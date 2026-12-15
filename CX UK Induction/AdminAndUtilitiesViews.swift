@@ -585,7 +585,7 @@ struct PreRegisteredListView: View {
                 }
             }
             .navigationTitle(String(localized: "prereg.title"))
-            .searchable(text: $searchText)
+            .searchable(text: $searchText, prompt: "Search pre-registered visitors")
             .sheet(item: $selectedForCar) { visitor in
                 NavigationStack {
                     Form {
@@ -833,8 +833,10 @@ struct ReturningVisitorSearchView: View {
                 Section(String(localized: "returning.section.search")) {
                     TextField(String(localized: "common.first_name"), text: $firstNameQuery)
                         .textInputAutocapitalization(.words)
+                        .highlightedEntryFieldStyle()
                     TextField(String(localized: "common.last_name"), text: $lastNameQuery)
                         .textInputAutocapitalization(.words)
+                        .highlightedEntryFieldStyle()
                 }
 
                 Section(String(localized: "returning.section.results")) {
