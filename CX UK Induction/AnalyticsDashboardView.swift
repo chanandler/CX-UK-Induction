@@ -105,11 +105,12 @@ struct AnalyticsDashboardView: View {
 
                         // Heatmap
                         let matrix = heatmapMatrix(for: selectedHeatmapMetric)
-                        let totalCount = matrix.reduce(0) { $0 + $1.count }
+                        let keyedMatrix = matrix.map { (weekday: $0.weekday, hour: $0.hour, labelX: $0.labelX, labelY: $0.labelY, count: $0.count, selfKey: "\($0.weekday)-\(String(format: "%02d", $0.hour))") }
+                        let totalCount = keyedMatrix.reduce(0) { $0 + $1.count }
                         if totalCount == 0 {
                             emptyState("No data for selected metric in this period")
                         } else {
-                            Chart(matrix, id: \.hour) { item in
+                            Chart(keyedMatrix, id: \.selfKey) { item in
                                 RectangleMark(
                                     x: .value("Hour", item.labelX),
                                     y: .value("Day", item.labelY)
